@@ -13,7 +13,8 @@ fn main() -> io::Result<()> {
         }
     }
 
-    let mut output: u64 = 1;
+    let mut output_max: u64 = 1;
+    let mut output_min: u64 = 1;
 
     for _ in 0..3 {
         // *k copie le &str : on n'emprunte plus `compte`
@@ -24,13 +25,26 @@ fn main() -> io::Result<()> {
             break; // moins de 3 valeurs distinctes
         };
 
+        let Some(min) = compte.iter()
+            .min_by_key(|&(_, n)| *n)
+            .map(|(k, _)| *k)
+         else {
+            break; // moins de 3 valeurs distinctes
+        };
+
+
         if let Ok(n) = cle.parse::<u64>() {
-            output *= n;
+            output_max *= n;
+        }
+        if let Ok(min_n) = min.parse::<u64>() {
+            output_min *= min_n;
         }
 
         compte.remove(cle);
+        compte.remove(min);
     }
 
-    println!("{output}");
+    println!("{output_max}");
+    println!("{output_min}");
     Ok(())
 }
