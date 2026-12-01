@@ -1,0 +1,5 @@
+# Build artifacts
+target/
+
+# Cargo (optionnel, à retirer si tu veux versionner Cargo.lock)
+# Cargo.lock
