@@ -31,3 +31,6 @@ For the part two, a square can be :
 In this case, we can find an equation that generalize the definition of a square, or just add rotated one. 
 My first idea is to modelize square as repeated patterns. In the example above, the repeated pattern is "..#..". 
 Or, it is not scalable because we need to try every pattern containing a # in the matrix. 
+In this part, in one line, or one colum, there is only 1 "#" by line or column. So for a given pattern, we need to search the same pattern in the every other line. 
+
+It is not optimal, we need to fix a pair of "#" et find if we can construct a square. We use hashset to avoid to count 4 time (due to symmetry). 
