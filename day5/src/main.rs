@@ -81,11 +81,38 @@ fn resoudre(entree: &str, max_appuis: usize) -> Result<u128, String> {
     Ok(atteints.iter().sum()) // 0 n'ajoute rien
 }
 
+/// Partie 2 : nombre d'appuis illimité, écran limité à 4 chiffres (0..=9999).
+fn resoudre2(entree: &str) -> Result<u128, String> {
+    let boutons: Vec<Bouton> = entree
+        .split_whitespace()
+        .map(parse_bouton)
+        .collect::<Result<_, _>>()?;
+
+    let mut vus: HashSet<u128> = HashSet::from([0]); // nombres déjà atteints
+    let mut a_traiter: Vec<u128> = vec![0];          // nombres dont on n'a pas encore essayé les boutons
+
+    while let Some(ecran) = a_traiter.pop() {
+        for b in &boutons {
+            if let Some(v) = appliquer(ecran, b) {
+                // Plus de 4 chiffres : le bouton ne fait rien, donc rien de nouveau.
+                if v <= 9999 && vus.insert(v) {
+                    a_traiter.push(v); // nouveau nombre : on essaiera ses boutons plus tard
+                }
+            }
+        }
+    }
+    Ok(vus.iter().sum())
+}
+
 fn main() {
     let entree = std::fs::read_to_string("input.txt")
         .unwrap_or_else(|_| "[*7] [*5] [bksp] [1->9] [0->2] [9] [7] [oct] [/2]".to_string());
     match resoudre(&entree, 3) {
-        Ok(somme) => println!("{somme}"),
+        Ok(somme) => println!("Partie 1 : {somme}"),
+        Err(e) => eprintln!("Erreur : {e}"),
+    }
+    match resoudre2(&entree) {
+        Ok(somme) => println!("Partie 2 : {somme}"),
         Err(e) => eprintln!("Erreur : {e}"),
     }
 }
@@ -96,6 +123,10 @@ mod tests {
     #[test]
     fn exemple() {
         assert_eq!(resoudre("[9] [*9] [/2] [1->9] [oct] [bksp]", 3).unwrap(), 4268);
+    }
+    #[test]
+    fn exemple_partie2() {
+        assert_eq!(resoudre2("[9] [*9] [/2] [1->9] [oct] [bksp]").unwrap(), 35332647);
     }
     #[test]
     fn cas_limites() {
